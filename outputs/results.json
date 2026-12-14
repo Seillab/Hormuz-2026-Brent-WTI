@@ -1,0 +1,565 @@
+{
+ "windows": [
+  {
+   "n": 19,
+   "mean": 70.89105263157896,
+   "median": 71.15,
+   "sd": 1.2320709518568147,
+   "q25": 69.985,
+   "q75": 71.59,
+   "min": 67.72,
+   "max": 73.17,
+   "first": "2026-02-02",
+   "last": "2026-02-27",
+   "window": "Baseline",
+   "series": "Brent (USD/bbl)"
+  },
+  {
+   "n": 19,
+   "mean": 64.50842105263158,
+   "median": 64.56,
+   "sd": 1.5835342439475009,
+   "q25": 63.065,
+   "q75": 65.475,
+   "min": 61.6,
+   "max": 66.96,
+   "first": "2026-02-02",
+   "last": "2026-02-27",
+   "window": "Baseline",
+   "series": "WTI (USD/bbl)"
+  },
+  {
+   "n": 19,
+   "mean": 6.382631578947369,
+   "median": 6.590000000000003,
+   "sd": 0.7314965034112775,
+   "q25": 6.09,
+   "q75": 6.765000000000001,
+   "min": 4.359999999999999,
+   "max": 7.390000000000008,
+   "first": "2026-02-02",
+   "last": "2026-02-27",
+   "window": "Baseline",
+   "series": "Brent\u2013WTI spread (USD/bbl)"
+  },
+  {
+   "n": 19,
+   "mean": 3.621578947368421,
+   "median": 3.18,
+   "sd": 1.012418793220225,
+   "q25": 3.0549999999999997,
+   "q75": 3.7700000000000005,
+   "min": 2.94,
+   "max": 6.88,
+   "first": "2026-02-02",
+   "last": "2026-02-27",
+   "window": "Baseline",
+   "series": "Henry Hub (USD/MMBtu)"
+  },
+  {
+   "n": 31,
+   "mean": 108.75645161290325,
+   "median": 111.05,
+   "sd": 15.204849785158922,
+   "q25": 98.39,
+   "q75": 119.315,
+   "min": 77.24,
+   "max": 138.21,
+   "first": "2026-03-02",
+   "last": "2026-04-15",
+   "window": "Acute",
+   "series": "Brent (USD/bbl)"
+  },
+  {
+   "n": 31,
+   "mean": 94.22935483870968,
+   "median": 96.01,
+   "sd": 9.857691391491848,
+   "q25": 91.14,
+   "q75": 99.16499999999999,
+   "min": 71.13,
+   "max": 114.58,
+   "first": "2026-03-02",
+   "last": "2026-04-15",
+   "window": "Acute",
+   "series": "WTI (USD/bbl)"
+  },
+  {
+   "n": 31,
+   "mean": 14.527096774193547,
+   "median": 15.239999999999995,
+   "sd": 7.430266569264024,
+   "q25": 7.315000000000005,
+   "q75": 20.46999999999999,
+   "min": -0.30000000000001137,
+   "max": 25.939999999999998,
+   "first": "2026-03-02",
+   "last": "2026-04-15",
+   "window": "Acute",
+   "series": "Brent\u2013WTI spread (USD/bbl)"
+  },
+  {
+   "n": 32,
+   "mean": 2.9821875,
+   "median": 2.99,
+   "sd": 0.15578592372951441,
+   "q25": 2.8775,
+   "q75": 3.1,
+   "min": 2.64,
+   "max": 3.27,
+   "first": "2026-03-02",
+   "last": "2026-04-15",
+   "window": "Acute",
+   "series": "Henry Hub (USD/MMBtu)"
+  },
+  {
+   "n": 30,
+   "mean": 109.29700000000001,
+   "median": 110.595,
+   "sd": 7.896513918747027,
+   "q25": 103.535,
+   "q75": 114.3725,
+   "min": 92.88,
+   "max": 124.24,
+   "first": "2026-04-16",
+   "last": "2026-05-29",
+   "window": "Follow-up",
+   "series": "Brent (USD/bbl)"
+  },
+  {
+   "n": 30,
+   "mean": 100.49633333333331,
+   "median": 100.045,
+   "sd": 6.62160282884654,
+   "q25": 96.7525,
+   "q75": 105.19999999999999,
+   "min": 85.91,
+   "max": 112.25,
+   "first": "2026-04-16",
+   "last": "2026-05-29",
+   "window": "Follow-up",
+   "series": "WTI (USD/bbl)"
+  },
+  {
+   "n": 30,
+   "mean": 8.800666666666666,
+   "median": 6.400000000000006,
+   "sd": 5.154055606549302,
+   "q25": 4.8075000000000045,
+   "q75": 13.3,
+   "min": 1.7199999999999989,
+   "max": 20.17,
+   "first": "2026-04-16",
+   "last": "2026-05-29",
+   "window": "Follow-up",
+   "series": "Brent\u2013WTI spread (USD/bbl)"
+  },
+  {
+   "n": 31,
+   "mean": 2.8525806451612907,
+   "median": 2.79,
+   "sd": 0.20560427592725275,
+   "q25": 2.705,
+   "q75": 2.98,
+   "min": 2.54,
+   "max": 3.34,
+   "first": "2026-04-16",
+   "last": "2026-05-29",
+   "window": "Follow-up",
+   "series": "Henry Hub (USD/MMBtu)"
+  }
+ ],
+ "brent_pct": 53.41350928742856,
+ "wti_pct": 46.072951873723866,
+ "ratio_Baseline": 1.099171167723971,
+ "ratio_Acute": 1.151240436472309,
+ "ratio_Follow-up": 1.088327187469795,
+ "robustness": [
+  {
+   "spec": "Baseline, 2\u201327 Feb 2026 (main)",
+   "n": 19,
+   "mean": 6.382631578947369,
+   "median": 6.590000000000003,
+   "q25": 6.09,
+   "q75": 6.765000000000001,
+   "change_vs_baseline": 0.0
+  },
+  {
+   "spec": "Baseline, 2 Jan\u201327 Feb 2026 (alternative)",
+   "n": 39,
+   "mean": 6.468461538461538,
+   "median": 6.590000000000003,
+   "q25": 6.035000000000004,
+   "q75": 7.029999999999998,
+   "change_vs_baseline": 0.0
+  },
+  {
+   "spec": "Acute, 2 Mar\u201315 Apr (main)",
+   "n": 31,
+   "mean": 14.527096774193547,
+   "median": 15.239999999999995,
+   "q25": 7.315000000000005,
+   "q75": 20.46999999999999,
+   "change_vs_baseline": 8.144465195246177
+  },
+  {
+   "spec": "Acute vs Jan\u2013Feb baseline",
+   "n": 31,
+   "mean": 14.527096774193547,
+   "median": 15.239999999999995,
+   "q25": 7.315000000000005,
+   "q75": 20.46999999999999,
+   "change_vs_baseline": 8.058635235732009
+  },
+  {
+   "spec": "Acute excluding four event anchors",
+   "n": 27,
+   "mean": 14.931111111111111,
+   "median": 17.189999999999998,
+   "q25": 7.680000000000007,
+   "q75": 20.46999999999999,
+   "change_vs_baseline": 8.548479532163743
+  },
+  {
+   "spec": "Acute ending 31 Mar",
+   "n": 22,
+   "mean": 11.75090909090909,
+   "median": 10.589999999999996,
+   "q25": 6.290000000000006,
+   "q75": 17.204999999999995,
+   "change_vs_baseline": 5.368277511961721
+  },
+  {
+   "spec": "Acute ending 8 Apr (U.S.\u2013Iran ceasefire)",
+   "n": 26,
+   "mean": 13.081923076923077,
+   "median": 14.420000000000002,
+   "q25": 6.822499999999998,
+   "q75": 17.652499999999996,
+   "change_vs_baseline": 6.699291497975708
+  },
+  {
+   "spec": "Acute ending 30 Apr",
+   "n": 42,
+   "mean": 14.562619047619048,
+   "median": 14.420000000000002,
+   "q25": 9.684999999999999,
+   "q75": 19.635000000000005,
+   "change_vs_baseline": 8.17998746867168
+  },
+  {
+   "spec": "Follow-up, 16 Apr\u201329 May (main)",
+   "n": 30,
+   "mean": 8.800666666666666,
+   "median": 6.400000000000006,
+   "q25": 4.8075000000000045,
+   "q75": 13.3,
+   "change_vs_baseline": 2.4180350877192973
+  },
+  {
+   "spec": "Follow-up after 17 Apr reopening statement",
+   "n": 29,
+   "mean": 8.408620689655175,
+   "median": 6.25,
+   "q25": 4.760000000000005,
+   "q75": 12.88000000000001,
+   "change_vs_baseline": 2.0259891107078056
+  },
+  {
+   "spec": "Follow-up, May only",
+   "n": 19,
+   "mean": 5.40684210526316,
+   "median": 4.969999999999999,
+   "q25": 4.515000000000001,
+   "q75": 6.005000000000003,
+   "change_vs_baseline": -0.975789473684209
+  }
+ ],
+ "acute_days_above_base_max": 23,
+ "base_max": 7.390000000000008,
+ "follow_last": [
+  "2026-05-29",
+  1.7199999999999989
+ ],
+ "acute_max": [
+  "2026-04-08",
+  25.939999999999998
+ ],
+ "history": [
+  {
+   "sample": "All common history (from 1987)",
+   "window_len": 31,
+   "first_window_end": "1987-07-08",
+   "n_windows": 8231,
+   "share_windows_ge_acute": 0.04312963187948001,
+   "max_window_mean": 27.026129032258066,
+   "max_window_end": "2011-10-04",
+   "n_nonoverlap": 266,
+   "nonoverlap_ge": 12
+  },
+  {
+   "sample": "Since Jan 2011",
+   "window_len": 31,
+   "first_window_end": "2011-01-03",
+   "n_windows": 3707,
+   "share_windows_ge_acute": 0.09576476935527381,
+   "max_window_mean": 27.026129032258066,
+   "max_window_end": "2011-10-04",
+   "n_nonoverlap": 120,
+   "nonoverlap_ge": 12
+  },
+  {
+   "sample": "Since Jan 2016 (post export-ban era)",
+   "window_len": 31,
+   "first_window_end": "2016-01-04",
+   "n_windows": 2508,
+   "share_windows_ge_acute": 0.0,
+   "max_window_mean": 10.591935483870968,
+   "max_window_end": "2019-06-17",
+   "n_nonoverlap": 81,
+   "nonoverlap_ge": 0
+  }
+ ],
+ "post2016_p99": 9.872122580645161,
+ "post2016_max": 10.591935483870968,
+ "est_window": {
+  "start": "2025-01-02",
+  "end": "2026-01-30",
+  "n": 264,
+  "mu": {
+   "brent": -0.012022745362929375,
+   "wti": -0.04397477621722971
+  },
+  "sd": {
+   "brent": 1.9832206139613406,
+   "wti": 1.9468080422817935
+  },
+  "sd_dspread": 0.6162016838739779
+ },
+ "events": [
+  {
+   "code": "E1",
+   "date": "2026-03-02",
+   "label": "First trading day after 28 Feb U.S.\u2013Israeli strikes on Iran (Sat)",
+   "AR_brent": 7.986089201900373,
+   "z_calm_brent": 4.0268284555336145,
+   "z_trail_brent": 3.724830514190159,
+   "CAR01_brent": 15.527208621903315,
+   "CAR02_brent": 13.452283507220336,
+   "AR_wti": 6.085351032637657,
+   "z_calm_wti": 3.1258094791437196,
+   "z_trail_wti": 2.878016336307484,
+   "CAR01_wti": 10.731470231193637,
+   "CAR02_wti": 10.909619185597219,
+   "dS": 1.75,
+   "dS_z_trail": 1.982698949128326,
+   "dS_01": 4.439999999999998,
+   "dS_02": 2.6200000000000045,
+   "S_prev": 4.359999999999999,
+   "S_t": 6.109999999999999
+  },
+  {
+   "code": "E2",
+   "date": "2026-03-11",
+   "label": "IEA coordinated 400 mb stock-release announcement",
+   "AR_brent": 1.272961916529893,
+   "z_calm_brent": 0.6418660171080227,
+   "z_trail_brent": 0.3340354787676196,
+   "CAR01_brent": 13.09015255065076,
+   "CAR02_brent": 13.928988040819805,
+   "AR_wti": 3.6687924756511983,
+   "z_calm_wti": 1.8845168069837641,
+   "z_trail_wti": 0.7683899593490272,
+   "CAR01_wti": 13.379846794973467,
+   "CAR02_wti": 16.38142804907502,
+   "dS": -1.9500000000000028,
+   "dS_z_trail": -0.8573783839620391,
+   "dS_01": 0.6399999999999864,
+   "dS_02": -1.3800000000000097,
+   "S_prev": 6.13000000000001,
+   "S_t": 4.180000000000007
+  },
+  {
+   "code": "E3",
+   "date": "2026-03-18",
+   "label": "Strikes on Ras Laffan and South Pars (18 Mar session)",
+   "AR_brent": 8.58314392391605,
+   "z_calm_brent": 4.327881559667654,
+   "z_trail_brent": 1.8827452277608026,
+   "CAR01_brent": 2.448517142003607,
+   "CAR02_brent": 8.886247563685895,
+   "AR_wti": 0.1584805920908076,
+   "z_calm_wti": 0.08140535104070014,
+   "z_trail_wti": 0.030376256057051437,
+   "CAR01_wti": 0.192051165000436,
+   "CAR02_wti": 2.9053149006780576,
+   "dS": 9.590000000000003,
+   "dS_z_trail": 3.5057825943830063,
+   "dS_01": 2.5600000000000023,
+   "dS_02": 7.3300000000000125,
+   "S_prev": 12.379999999999995,
+   "S_t": 21.97
+  },
+  {
+   "code": "E3b",
+   "date": "2026-03-19",
+   "label": "Timing check: first full session after overnight Ras Laffan damage",
+   "AR_brent": -6.134626781912442,
+   "z_calm_brent": -3.0932649341814606,
+   "z_trail_brent": -1.2844789793971914,
+   "CAR01_brent": 0.3031036397698461,
+   "CAR02_brent": -12.871673627510432,
+   "AR_wti": 0.03357057290962843,
+   "z_calm_wti": 0.01724390498730496,
+   "z_trail_wti": 0.006445712564994097,
+   "CAR01_wti": 2.7468343085872498,
+   "CAR02_wti": -7.1940789868004344,
+   "dS": -7.030000000000001,
+   "dS_z_trail": -2.052951751433068,
+   "dS_01": -2.259999999999991,
+   "dS_02": -7.509999999999991,
+   "S_prev": 21.97,
+   "S_t": 14.939999999999998
+  },
+  {
+   "code": "E4",
+   "date": "2026-04-08",
+   "label": "First session after 7 Apr U.S.\u2013Iran two-week ceasefire announcement",
+   "AR_brent": -12.373176231737558,
+   "z_calm_brent": -6.23893083030386,
+   "z_trail_brent": -2.014260092232054,
+   "CAR01_brent": -14.915825052888884,
+   "CAR02_brent": -14.870202979196419,
+   "AR_wti": -17.47160624938688,
+   "z_calm_wti": -8.974488429228467,
+   "z_trail_wti": -3.111083701171056,
+   "CAR01_wti": -13.903082581094932,
+   "CAR02_wti": -15.152316371012098,
+   "dS": 2.309999999999988,
+   "dS_z_trail": 0.4540021034143712,
+   "dS_01": -4.220000000000013,
+   "dS_02": -2.90000000000002,
+   "S_prev": 23.63000000000001,
+   "S_t": 25.939999999999998
+  },
+  {
+   "code": "E5",
+   "date": "2026-04-17",
+   "label": "Iran declares Strait \"completely open\" during ceasefire",
+   "AR_brent": -16.751082828342664,
+   "z_calm_brent": -8.44640415212485,
+   "z_trail_brent": -2.65051019866569,
+   "CAR01_brent": -12.016111372137111,
+   "CAR02_brent": -9.388687094232175,
+   "AR_wti": -11.538843022868846,
+   "z_calm_wti": -5.927057404871065,
+   "z_trail_wti": -1.8891307494561007,
+   "CAR01_wti": -5.673028920984528,
+   "CAR02_wti": -2.8351528731598634,
+   "dS": -7.450000000000003,
+   "dS_z_trail": -1.4962022580947343,
+   "dS_01": -7.829999999999998,
+   "dS_02": -7.670000000000002,
+   "S_prev": 20.17,
+   "S_t": 12.719999999999999
+  }
+ ],
+ "magnitude_counts": {
+  "E1": {
+   "n_nonanchor": 27,
+   "larger_abs_dS": 23,
+   "larger_abs_AR_brent": 5,
+   "larger_abs_AR_wti": 8
+  },
+  "E2": {
+   "n_nonanchor": 27,
+   "larger_abs_dS": 21,
+   "larger_abs_AR_brent": 23,
+   "larger_abs_AR_wti": 14
+  },
+  "E3": {
+   "n_nonanchor": 27,
+   "larger_abs_dS": 0,
+   "larger_abs_AR_brent": 3,
+   "larger_abs_AR_wti": 26
+  },
+  "E3b": {
+   "n_nonanchor": 27,
+   "larger_abs_dS": 1,
+   "larger_abs_AR_brent": 11,
+   "larger_abs_AR_wti": 26
+  }
+ },
+ "vol": {
+  "brent_base": 2.1440141159380284,
+  "wti_base": 2.114425465855815,
+  "brent_peak": 7.081858846850683,
+  "brent_peak_date": "2026-04-17",
+  "wti_peak": 6.941535242257914,
+  "wti_peak_date": "2026-04-08",
+  "dS_base": 0.8826352587564391,
+  "dS_peak": 5.088082153424812,
+  "dS_peak_date": "2026-04-07",
+  "brent_end": 3.5367767218081756,
+  "wti_end": 3.4672002267549464
+ },
+ "physical": [
+  {
+   "period": "Baseline (Feb)",
+   "weeks": 4,
+   "exports_mean_kbd": 4159.75,
+   "exports_max_kbd": 4590.0,
+   "cushing_end_mb": 26.463,
+   "cushing_change_mb": 2.4209999999999994,
+   "commercial_end_mb": 439.279,
+   "spr_change_mb": 0.2279999999999518,
+   "spread_mean": 6.39175
+  },
+  {
+   "period": "Acute (6 Mar\u201317 Apr)",
+   "weeks": 7,
+   "exports_mean_kbd": 4192.428571428572,
+   "exports_max_kbd": 5225.0,
+   "cushing_end_mb": 30.568,
+   "cushing_change_mb": 4.105,
+   "commercial_end_mb": 465.729,
+   "spr_change_mb": -10.395999999999958,
+   "spread_mean": 14.969214285714285
+  },
+  {
+   "period": "Follow-up (24 Apr\u201329 May)",
+   "weeks": 6,
+   "exports_mean_kbd": 5433.0,
+   "exports_max_kbd": 6438.0,
+   "cushing_end_mb": 22.441,
+   "cushing_change_mb": -8.127000000000002,
+   "commercial_end_mb": 433.712,
+   "spr_change_mb": -47.92599999999999,
+   "spread_mean": 8.006583333333333
+  }
+ ],
+ "exports_record": {
+  "value": 6438.0,
+  "week": "2026-04-24",
+  "prev_record": 5629.0,
+  "prev_record_week": "2023-02-24"
+ },
+ "cushing": {
+  "feb27": 26.463,
+  "peak": 31.489,
+  "peak_week": "2026-04-03",
+  "may29": 22.441
+ },
+ "spr": {
+  "feb27": 415.441,
+  "may29": 357.119,
+  "first_draw_week": "2026-03-27"
+ },
+ "corr_spread_exports_next": 0.5812491076419362,
+ "corr_spread_exports_same": -0.008468526738173625,
+ "corr_spread_cushing": 0.8492433114351294,
+ "hh_jan_peak": [
+  "2026-01-23",
+  30.72
+ ]
+}

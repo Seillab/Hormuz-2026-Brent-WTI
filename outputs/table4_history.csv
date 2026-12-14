@@ -1,0 +1,4 @@
+sample,window_len,first_window_end,n_windows,share_windows_ge_acute,max_window_mean,max_window_end,n_nonoverlap,nonoverlap_ge
+All common history (from 1987),31,1987-07-08,8231,0.043,27.026,2011-10-04,266,12
+Since Jan 2011,31,2011-01-03,3707,0.096,27.026,2011-10-04,120,12
+Since Jan 2016 (post export-ban era),31,2016-01-04,2508,0.000,10.592,2019-06-17,81,0
