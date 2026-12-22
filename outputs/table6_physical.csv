@@ -1,4 +1,4 @@
-period,weeks,exports_mean_kbd,exports_max_kbd,cushing_end_mb,cushing_change_mb,commercial_end_mb,spr_change_mb,spread_mean
-Baseline (Feb),4,4159.75,4590.00,26.46,2.42,439.28,0.23,6.39
-Acute (6 Mar–17 Apr),7,4192.43,5225.00,30.57,4.11,465.73,-10.40,14.97
-Follow-up (24 Apr–29 May),6,5433.00,6438.00,22.44,-8.13,433.71,-47.93,8.01
+period,weeks,exports_mean_kbd,exports_max_kbd,cushing_end_mb,cushing_change_mb,commercial_end_mb,spr_change_mb,gulf_end_mb,gulf_change_mb,refutil_mean,spread_mean
+Baseline (Feb),4,4159.75,4590.00,26.46,2.42,439.28,0.23,250.45,13.88,89.55,6.39
+Acute (6 Mar–17 Apr),7,4192.43,5225.00,30.57,4.11,465.73,-10.40,272.14,21.69,91.13,14.97
+Follow-up (24 Apr–29 May),6,5433.00,6438.00,22.44,-8.13,433.71,-47.93,252.50,-19.64,92.03,8.01

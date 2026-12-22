@@ -21,6 +21,7 @@ def eia(f):
 # ---------------- data ----------------
 brent, wti, hh = eia('RBRTEd.xls'), eia('RWTCd.xls'), eia('RNGWHHDd.xls')
 ex, cush, stk, spr = (eia(f) for f in ['WCREXUS2w.xls', 'W_EPC0_SAX_YCUOK_MBBLw.xls', 'WCESTUS1w.xls', 'WCSSTUS1w.xls'])
+gulf, refu = eia('WCESTP31w.xls'), eia('WPULEUS3w.xls')   # Gulf Coast (PADD 3) commercial crude stocks; U.S. refinery utilisation (%)
 CUT = '2026-05-31'
 # cross-check EIA against FRED copies of the same series (2025 to the cut-off)
 def fred(f, col):
@@ -244,8 +245,8 @@ R['vol'] = dict(brent_base=float(vol.brent.loc['2026-02-27']), wti_base=float(vo
                 brent_end=float(vol.brent.iloc[-1]), wti_end=float(vol.wti.iloc[-1]))
 
 # ---------------- Table 6: physical indicators (EIA weekly) ----------------
-Wk = pd.concat({'exports_kbd': ex, 'cushing_mb': cush / 1000, 'commercial_mb': stk / 1000, 'spr_mb': spr / 1000},
-               axis=1, sort=True).loc['2026-01-02':'2026-05-29']
+Wk = pd.concat({'exports_kbd': ex, 'cushing_mb': cush / 1000, 'commercial_mb': stk / 1000, 'spr_mb': spr / 1000,
+                'gulf_mb': gulf / 1000, 'refutil_pct': refu}, axis=1, sort=True).loc['2026-01-02':'2026-05-29']
 sw = S.resample('W-FRI').mean().rename('spread_week')
 Wk = Wk.join(sw)
 Wk.to_csv(os.path.join(O, 'weekly_physical_2026.csv'), float_format='%.2f')
@@ -256,6 +257,7 @@ for k, (a, z) in {'Baseline (Feb)': ('2026-02-06', '2026-02-27'), 'Acute (6 Mar�
     ph.append(dict(period=k, weeks=int(len(w)), exports_mean_kbd=w.exports_kbd.mean(), exports_max_kbd=w.exports_kbd.max(),
                    cushing_end_mb=w.cushing_mb.iloc[-1], cushing_change_mb=w.cushing_mb.iloc[-1] - Wk.cushing_mb.shift(1).loc[a],
                    commercial_end_mb=w.commercial_mb.iloc[-1], spr_change_mb=w.spr_mb.iloc[-1] - Wk.spr_mb.shift(1).loc[a],
+                   gulf_end_mb=w.gulf_mb.iloc[-1], gulf_change_mb=w.gulf_mb.iloc[-1] - Wk.gulf_mb.shift(1).loc[a], refutil_mean=w.refutil_pct.mean(),
                    spread_mean=w.spread_week.mean()))
 T6 = pd.DataFrame(ph); T6.to_csv(os.path.join(O, 'table6_physical.csv'), index=False, float_format='%.2f')
 R['physical'] = T6.to_dict('records')
@@ -281,6 +283,63 @@ R['hh_jan_peak'] = (str(hh.loc['2026-01'].idxmax().date()), float(hh.loc['2026-0
 w2 = Wk.loc['2026-03-06':'2026-04-10']
 R['physical_alt_acute_to_0410'] = dict(weeks=int(len(w2)), exports_mean_kbd=float(w2.exports_kbd.mean()),
                                        cushing_end_mb=float(w2.cushing_mb.iloc[-1]), spread_mean=float(w2.spread_week.mean()))
+
+# ---------------- Gulf Coast stocks: historical context of the acute build ----------------
+g = gulf.loc['2016-01-01':CUT] / 1000
+_k = 7   # 27 Feb -> 17 Apr is seven weekly changes
+chg7 = (g - g.shift(_k)).dropna()
+_acute7 = float(g.loc['2026-04-17'] - g.loc['2026-02-27'])
+_hist7 = chg7.loc[:'2026-02-27']
+R['gulf'] = dict(feb27=float(g.loc['2026-02-27']), apr17=float(g.loc['2026-04-17']), peak=float(g.loc['2026-03':CUT].max()),
+                 peak_week=str(g.loc['2026-03':CUT].idxmax().date()), may29=float(g.loc['2026-05-29']), build_7w=_acute7,
+                 hist_n=int(len(_hist7)), hist_share_ge=float((_hist7 >= _acute7).mean()), hist_max=float(_hist7.max()),
+                 hist_max_end=str(_hist7.idxmax().date()), hist_p99=float(_hist7.quantile(.99)))
+_c7 = (cush.loc['2016-01-01':CUT] / 1000); _c7 = (_c7 - _c7.shift(_k)).dropna()
+R['cushing_build_7w'] = dict(value=float(cush.loc['2026-04-17'] / 1000 - cush.loc['2026-02-27'] / 1000),
+                             hist_share_ge=float((_c7.loc[:'2026-02-27'] >= float(cush.loc['2026-04-17'] / 1000 - cush.loc['2026-02-27'] / 1000)).mean()))
+R['refutil'] = dict(feb_mean=float(refu.loc['2026-02-06':'2026-02-27'].mean()), acute_mean=float(refu.loc['2026-03-06':'2026-04-17'].mean()),
+                    acute_min=float(refu.loc['2026-03-06':'2026-04-17'].min()), acute_max=float(refu.loc['2026-03-06':'2026-04-17'].max()))
+
+# ---------------- benchmark cascade: monthly Brent-Dubai (IMF via FRED) ----------------
+def fredm(f):
+    x = pd.read_csv(os.path.join(D, f)); x['observation_date'] = pd.to_datetime(x['observation_date'])
+    return pd.to_numeric(x.set_index('observation_date').iloc[:, 0], errors='coerce').dropna()
+dub, bimf = fredm('fred_POILDUBUSDM.csv'), fredm('fred_POILBREUSDM.csv')
+BD = (bimf - dub).dropna()
+BWm = S.resample('MS').mean()   # monthly mean of the daily EIA Brent-WTI spread
+CAS = pd.concat({'brent_imf': bimf, 'dubai_imf': dub, 'brent_minus_dubai': BD, 'brent_minus_wti_eia': BWm}, axis=1, sort=True).loc['2024-01-01':'2026-07-01']
+CAS.to_csv(os.path.join(O, 'table9_benchmark_cascade_monthly.csv'), float_format='%.2f')
+_h = BD.loc[:'2026-02-01']
+R['cascade'] = dict(hist_start=str(_h.index.min().date()), hist_n=int(len(_h)), hist_min=float(_h.min()), hist_min_month=str(_h.idxmin().date())[:7],
+                    hist_max=float(_h.max()), hist_max_month=str(_h.idxmax().date())[:7], hist_sd=float(_h.std()), hist_mean=float(_h.mean()),
+                    post2016_min=float(_h.loc['2016':].min()), post2016_max=float(_h.loc['2016':].max()),
+                    months={str(k.date())[:7]: dict(brent=float(v.brent_imf), dubai=float(v.dubai_imf), bd=float(v.brent_minus_dubai), bw=(None if pd.isna(v.brent_minus_wti_eia) else float(v.brent_minus_wti_eia)))
+                            for k, v in CAS.loc['2026-01-01':'2026-07-01'].iterrows()})
+
+# ---------------- destination of U.S. crude exports (EIA monthly, by country) ----------------
+XD = pd.read_excel(os.path.join(D, 'PET_MOVE_EXPC_A_EPC0_EEX_MBBLPD_M.xls'), sheet_name='Data 1', skiprows=2)
+XD['Date'] = pd.to_datetime(XD['Date']); XD = XD.set_index('Date')
+XD.columns = [c.replace('U.S. Exports to ', '').replace(' of Crude Oil (Thousand Barrels per Day)', '').replace('U.S. Exports', 'Total') for c in XD.columns]
+EUROPE = {'Belarus', 'Belgium', 'Bulgaria', 'Croatia', 'Denmark', 'Finland', 'France', 'Georgia', 'Germany', 'Gibraltar', 'Greece', 'Ireland', 'Italy',
+          'Lithuania', 'Malta', 'Netherlands', 'Norway', 'Poland', 'Portugal', 'Russia', 'Spain', 'Sweden', 'Switzerland', 'Turkiye', 'Ukraine', 'United Kingdom'}
+ASIA = {'Australia', 'British Indian Ocean Territory', 'China', 'Hong Kong', 'India', 'Indonesia', 'Japan', 'Korea', 'Malaysia', 'New Zealand', 'Pakistan',
+        'Philippines', 'Singapore', 'Sri Lanka', 'Taiwan', 'Thailand', 'Vietnam'}
+AMER = {'Argentina', 'Aruba', 'Bahama Islands', 'Bermuda', 'Brazil', 'Canada', 'Cayman Islands', 'Chile', 'Colombia', 'Costa Rica', 'Curacao', 'Dominica',
+        'Dominican Republic', 'El Salvador', 'Guatemala', 'Honduras', 'Jamaica', 'Martinique', 'Mexico', 'Netherlands Antilles', 'Nicaragua', 'Panama', 'Peru',
+        'Puerto Rico', 'Saint Lucia', 'Trinidad and Tobago', 'Uruguay', 'Venezuela', 'Virgin Islands'}
+cty = [c for c in XD.columns if c != 'Total']
+reg = {c: ('Europe' if c in EUROPE else 'Asia–Oceania' if c in ASIA else 'Americas' if c in AMER else 'Other') for c in cty}
+XR = XD[cty].fillna(0).T.groupby(reg).sum().T.loc['2025-01-01':]
+XR['Total'] = XD['Total'].loc['2025-01-01':]
+assert (XR[['Europe', 'Asia–Oceania', 'Americas', 'Other']].sum(axis=1) - XR.Total).abs().max() <= 5, 'regions do not add up to total (beyond rounding)'
+XR.to_csv(os.path.join(O, 'table10_exports_by_region_monthly.csv'), float_format='%.0f')
+_m = lambda a, z: XR.loc[a:z].mean()
+base_x, acute_x = _m('2025-12-01', '2026-02-28'), _m('2026-04-01', '2026-05-31')
+R['export_dest'] = dict(last_month=str(XR.index.max().date())[:7], other_countries=sorted([c for c, r_ in reg.items() if r_ == 'Other' and XD[c].loc['2025':].fillna(0).sum() > 0]),
+                        base=base_x.to_dict(), aprmay=acute_x.to_dict(),
+                        months={str(k.date())[:7]: v.to_dict() for k, v in XR.loc['2026-01-01':'2026-07-31'].iterrows()},
+                        japan_korea_aprmay=float(XD[['Japan', 'Korea']].loc['2026-04-01':'2026-05-31'].sum(axis=1).mean()),
+                        japan_korea_base=float(XD[['Japan', 'Korea']].loc['2025-12-01':'2026-02-28'].fillna(0).sum(axis=1).mean()))
 
 # ---------------- extended weekly model, Jan 2016 - May 2026 (Fri-ending weeks) ----------------
 WL = pd.concat({'spread': S.resample('W-FRI').mean(), 'cush': cush / 1000, 'exp': ex / 1000, 'comm': stk / 1000},
@@ -331,7 +390,7 @@ R['weekly_model_crisis'] = dict(n=int(_m.nobs), n_crisis=int(_dd.crisis.sum()), 
                                 t={c_: float(_m.tvalues[c_]) for c_ in _cols}, r2=float(_m.rsquared))
 for k_, v_ in R['weekly_model'].items():
     pass
-json.dump(R, open(os.path.join(O, 'results.json'), 'w'), indent=1, default=float)
+json.dump(R, open(os.path.join(O, 'results.json'), 'w'), indent=1, default=float, allow_nan=False)
 
 # ---------------- figures ----------------
 BLUE, ORANGE, AQUA, INK, INK2 = '#257de0', '#f47230', '#00b894', '#191919', '#666666'
@@ -401,3 +460,22 @@ _fd = pd.Timestamp(R['spr']['first_draw_week']); ax[3].axvline(_fd, color=INK2, 
 ax[3].xaxis.set_major_formatter(mdates.DateFormatter('%d %b')); ax[3].xaxis.set_major_locator(mdates.MonthLocator())
 fig.tight_layout(); fig.savefig(os.path.join(O, 'fig3_physical.png'), dpi=300); plt.close(fig)
 print('done')
+
+# ---------------- Figure 4: benchmark cascade and export destinations ----------------
+fig, ax = plt.subplots(2, 1, figsize=(7.2, 6.4))
+cs_ = CAS.loc['2024-01-01':'2026-07-01']
+ax[0].axhspan(R['cascade']['post2016_min'], R['cascade']['post2016_max'], color='#e6e6e6', lw=0, label='Brent − Dubai range, Jan 2016–Feb 2026')
+ax[0].axhline(0, color='#999999', lw=.8)
+ax[0].plot(cs_.index, cs_.brent_minus_dubai, color=ORANGE, lw=2, marker='o', ms=3.5, label='Brent − Dubai (IMF monthly)')
+ax[0].plot(cs_.index, cs_.brent_minus_wti_eia, color=BLUE, lw=2, marker='o', ms=3.5, label='Brent − WTI (EIA, monthly mean of daily)')
+ax[0].set_ylabel('USD per barrel'); ax[0].legend(frameon=False, loc='lower left', fontsize=8)
+ax[0].set_title('(a) Monthly benchmark spreads, Jan 2024–Jul 2026', loc='left', fontsize=9, color=INK)
+ax[0].xaxis.set_major_formatter(mdates.DateFormatter('%b\n%Y')); ax[0].xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 4, 7, 10]))
+xr_ = XR.loc['2025-01-01':]
+for col, colr, ls_ in [('Asia–Oceania', ORANGE, '-'), ('Europe', BLUE, '-'), ('Americas', AQUA, '-'), ('Other', INK2, ':')]:
+    ax[1].plot(xr_.index, xr_[col], color=colr, lw=2, ls=ls_, marker='o', ms=3.5, label=col)
+ax[1].axvspan(pd.Timestamp('2026-03-01'), pd.Timestamp('2026-05-31'), color=ORANGE, alpha=.08, lw=0)
+ax[1].set_ylabel('thousand b/d'); ax[1].legend(frameon=False, loc='upper left', fontsize=8, ncol=4)
+ax[1].set_title(f"(b) U.S. crude oil exports by destination region, Jan 2025–{pd.Timestamp(R['export_dest']['last_month']).strftime('%b %Y')}", loc='left', fontsize=9, color=INK)
+ax[1].xaxis.set_major_formatter(mdates.DateFormatter('%b\n%Y')); ax[1].xaxis.set_major_locator(mdates.MonthLocator(bymonth=[1, 4, 7, 10]))
+fig.tight_layout(); fig.savefig(os.path.join(O, 'fig4_cascade_destinations.png'), dpi=300); plt.close(fig)

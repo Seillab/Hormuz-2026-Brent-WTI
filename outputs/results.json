@@ -1256,6 +1256,9 @@
    "cushing_change_mb": 2.4209999999999994,
    "commercial_end_mb": 439.279,
    "spr_change_mb": 0.2279999999999518,
+   "gulf_end_mb": 250.446,
+   "gulf_change_mb": 13.883999999999986,
+   "refutil_mean": 89.55,
    "spread_mean": 6.39175
   },
   {
@@ -1267,6 +1270,9 @@
    "cushing_change_mb": 4.105,
    "commercial_end_mb": 465.729,
    "spr_change_mb": -10.395999999999958,
+   "gulf_end_mb": 272.136,
+   "gulf_change_mb": 21.690000000000026,
+   "refutil_mean": 91.12857142857145,
    "spread_mean": 14.969214285714285
   },
   {
@@ -1278,6 +1284,9 @@
    "cushing_change_mb": -8.127000000000002,
    "commercial_end_mb": 433.712,
    "spr_change_mb": -47.92599999999999,
+   "gulf_end_mb": 252.5,
+   "gulf_change_mb": -19.636000000000024,
+   "refutil_mean": 92.03333333333335,
    "spread_mean": 8.006583333333333
   }
  ],
@@ -1311,6 +1320,161 @@
   "exports_mean_kbd": 4091.5,
   "cushing_end_mb": 29.762,
   "spread_mean": 14.032083333333333
+ },
+ "gulf": {
+  "feb27": 250.446,
+  "apr17": 272.136,
+  "peak": 272.136,
+  "peak_week": "2026-04-17",
+  "may29": 252.5,
+  "build_7w": 21.690000000000026,
+  "hist_n": 524,
+  "hist_share_ge": 0.08778625954198473,
+  "hist_max": 43.385999999999996,
+  "hist_max_end": "2021-03-26",
+  "hist_p99": 38.11158999999999
+ },
+ "cushing_build_7w": {
+  "value": 4.105,
+  "hist_share_ge": 0.20610687022900764
+ },
+ "refutil": {
+  "feb_mean": 89.55,
+  "acute_mean": 91.12857142857145,
+  "acute_min": 89.1,
+  "acute_max": 92.9
+ },
+ "cascade": {
+  "hist_start": "1992-01-01",
+  "hist_n": 410,
+  "hist_min": -2.610434782608692,
+  "hist_min_month": "2025-01",
+  "hist_max": 11.52142857142858,
+  "hist_max_month": "2004-10",
+  "hist_sd": 1.8816422970444935,
+  "hist_mean": 2.1783628963472026,
+  "post2016_min": -2.610434782608692,
+  "post2016_max": 6.339545454545458,
+  "months": {
+   "2026-01": {
+    "brent": 64.59409090909091,
+    "dubai": 62.72818181818182,
+    "bd": 1.865909090909092,
+    "bw": 6.55
+   },
+   "2026-02": {
+    "brent": 69.4095,
+    "dubai": 68.5085,
+    "bd": 0.9009999999999962,
+    "bw": 6.382631578947369
+   },
+   "2026-03": {
+    "brent": 99.405,
+    "dubai": 126.7063636363636,
+    "bd": -27.301363636363604,
+    "bw": 11.75090909090909
+   },
+   "2026-04": {
+    "brent": 102.8136363636364,
+    "dubai": 105.29909090909092,
+    "bd": -2.485454545454516,
+    "bw": 17.6555
+   },
+   "2026-05": {
+    "brent": 103.842380952381,
+    "dubai": 100.3642857142857,
+    "bd": 3.4780952380953067,
+    "bw": 5.40684210526316
+   },
+   "2026-06": {
+    "brent": 84.48772727272727,
+    "dubai": 79.53954545454545,
+    "bd": 4.948181818181823,
+    "bw": null
+   },
+   "2026-07": {
+    "brent": 83.73409090909091,
+    "dubai": 77.13181818181818,
+    "bd": 6.602272727272734,
+    "bw": null
+   }
+  }
+ },
+ "export_dest": {
+  "last_month": "2026-09",
+  "other_countries": [
+   "Israel",
+   "Liberia",
+   "Nigeria",
+   "South Africa"
+  ],
+  "base": {
+   "Americas": 630.3333333333334,
+   "Asia\u2013Oceania": 1198.0,
+   "Europe": 2146.3333333333335,
+   "Other": 137.0,
+   "Total": 4111.666666666667
+  },
+  "aprmay": {
+   "Americas": 626.5,
+   "Asia\u2013Oceania": 2576.5,
+   "Europe": 2448.5,
+   "Other": 10.5,
+   "Total": 5660.5
+  },
+  "months": {
+   "2026-01": {
+    "Americas": 531.0,
+    "Asia\u2013Oceania": 1153.0,
+    "Europe": 2078.0,
+    "Other": 159.0,
+    "Total": 3922.0
+   },
+   "2026-02": {
+    "Americas": 681.0,
+    "Asia\u2013Oceania": 1219.0,
+    "Europe": 2217.0,
+    "Other": 229.0,
+    "Total": 4345.0
+   },
+   "2026-03": {
+    "Americas": 567.0,
+    "Asia\u2013Oceania": 1632.0,
+    "Europe": 1776.0,
+    "Other": 69.0,
+    "Total": 4043.0
+   },
+   "2026-04": {
+    "Americas": 754.0,
+    "Asia\u2013Oceania": 2425.0,
+    "Europe": 2394.0,
+    "Other": 21.0,
+    "Total": 5593.0
+   },
+   "2026-05": {
+    "Americas": 499.0,
+    "Asia\u2013Oceania": 2728.0,
+    "Europe": 2503.0,
+    "Other": 0.0,
+    "Total": 5728.0
+   },
+   "2026-06": {
+    "Americas": 636.0,
+    "Asia\u2013Oceania": 2381.0,
+    "Europe": 1720.0,
+    "Other": 0.0,
+    "Total": 4735.0
+   },
+   "2026-07": {
+    "Americas": 508.0,
+    "Asia\u2013Oceania": 1365.0,
+    "Europe": 1659.0,
+    "Other": 25.0,
+    "Total": 3556.0
+   }
+  },
+  "japan_korea_aprmay": 1706.5,
+  "japan_korea_base": 527.3333333333334
  },
  "weekly_model": {
   "lag1|2016-2026": {
