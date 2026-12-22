@@ -4,9 +4,11 @@ spec,n,mean,median,q25,q75,change_vs_baseline
 "Acute, 2 Mar–15 Apr (main)",31,14.53,15.24,7.32,20.47,8.14
 Acute vs Jan–Feb baseline,31,14.53,15.24,7.32,20.47,8.06
 Acute excluding four event anchors,27,14.93,17.19,7.68,20.47,8.55
+Acute excluding all five acute anchors,26,14.51,16.21,7.67,20.08,8.13
+Acute excluding five anchors and adjacent days,19,14.76,17.19,7.68,20.47,8.37
 Acute ending 31 Mar,22,11.75,10.59,6.29,17.20,5.37
 Acute ending 8 Apr (U.S.–Iran ceasefire),26,13.08,14.42,6.82,17.65,6.70
 Acute ending 30 Apr,42,14.56,14.42,9.68,19.64,8.18
 "Follow-up, 16 Apr–29 May (main)",30,8.80,6.40,4.81,13.30,2.42
-Follow-up after 17 Apr reopening statement,29,8.41,6.25,4.76,12.88,2.03
+Follow-up from 17 Apr (reopening statement),29,8.41,6.25,4.76,12.88,2.03
 "Follow-up, May only",19,5.41,4.97,4.52,6.01,-0.98

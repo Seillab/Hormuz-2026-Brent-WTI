@@ -1,0 +1,6 @@
+sample,window_len,first_window_end,n_windows,share_windows_ge_acute,max_window_mean,max_window_end,p99,n_nonoverlap,nonoverlap_ge_min,nonoverlap_ge_max
+All common history (May 1987–Feb 2026),31,1987-07-08,8230,0.060,31.882,2011-10-04,25.287,266,15,17
+Congestion era (Jan 2011–Dec 2015),31,2011-02-15,1169,0.340,31.882,2011-10-04,31.451,38,12,14
+Post export-ban (Jan 2016–Feb 2026),31,2016-02-17,2477,0.039,18.549,2019-06-21,16.577,80,3,4
+"Post-repeal, pre-Midland (Jan 2016–May 2023)",31,2016-02-17,1805,0.054,18.549,2019-06-21,17.279,59,3,4
+WTI Midland in Dated Brent (Jun 2023–Feb 2026),31,2023-07-17,642,0.000,10.919,2026-02-20,10.787,21,0,0
