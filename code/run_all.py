@@ -39,6 +39,9 @@ S = P.spread
 snap = pd.concat({'brent_RBRTE': brent, 'wti_RWTC': wti, 'henryhub_RNGWHHD': hh}, axis=1, sort=True).loc['2010-01-01':CUT]
 snap.to_csv(os.path.join(O, 'frozen_daily_2010_2026-05-31.csv'), float_format='%.2f')
 
+POS = P.wti > 0                                  # EIA WTI spot was negative on 20 Apr 2020; relative and log measures are undefined there
+REL = (100 * (P.brent - P.wti) / P.wti).where(POS)              # relative spread, % of WTI (same calendar, NaN where undefined)
+LOG = (100 * (np.log(P.brent.where(POS)) - np.log(P.wti.where(POS))))   # log differential x 100
 WIN = {'Baseline': ('2026-02-01', '2026-02-27'), 'Acute': ('2026-02-28', '2026-04-15'),
        'Follow-up': ('2026-04-16', CUT)}
 R = {}
@@ -52,7 +55,7 @@ def st(s):
 rows = []
 for k, (a, z) in WIN.items():
     for name, ser in [('Brent (USD/bbl)', P.brent), ('WTI (USD/bbl)', P.wti), ('Brent–WTI spread (USD/bbl)', S),
-                      ('Henry Hub (USD/MMBtu)', hh.loc[:CUT])]:
+                      ('Relative spread (% of WTI)', REL), ('Log differential (x100)', LOG), ('Henry Hub (USD/MMBtu)', hh.loc[:CUT])]:
         d = st(ser.loc[a:z]); d.update(window=k, series=name); rows.append(d)
 T2 = pd.DataFrame(rows); T2.to_csv(os.path.join(O, 'table2_windows.csv'), index=False, float_format='%.2f')
 R['windows'] = T2.to_dict('records')
@@ -93,9 +96,6 @@ R['acute_max'] = (str(acute.idxmax().date()), float(acute.max()))
 
 # ---------------- Table 4: historical benchmark (sub-sample filtered BEFORE rolling) ----------------
 n = int(acute.count())
-POS = P.wti > 0                                  # WTI settled below zero on 20 Apr 2020; relative and log measures exclude that date
-REL = (100 * (P.brent - P.wti) / P.wti)[POS]    # relative spread, % of WTI
-LOG = (100 * (np.log(P.brent[POS]) - np.log(P.wti[POS])))   # log differential x 100
 REGIMES = [('All common history (May 1987–Feb 2026)', None, '2026-02-27'),
            ('Congestion era (Jan 2011–Dec 2015)', '2011-01-01', '2015-12-31'),
            ('Post export-ban (Jan 2016–Feb 2026)', '2016-01-01', '2026-02-27'),
@@ -104,12 +104,14 @@ REGIMES = [('All common history (May 1987–Feb 2026)', None, '2026-02-27'),
 def hist_rank(series, target):
     out = []
     for lab, a, z in REGIMES:
-        seg_ = series.loc[a:z]; rr_ = seg_.rolling(n).mean().dropna()
+        seg_ = series.loc[a:z]; rr_ = seg_.rolling(n).mean().dropna()   # windows containing an undefined value are dropped
         offs = [int((rr_.iloc[o::n] >= target).sum()) for o in range(n)]
+        dens = [int(len(rr_.iloc[o::n])) for o in range(n)]
         out.append(dict(sample=lab, window_len=n, first_window_end=str(rr_.index.min().date()), n_windows=int(len(rr_)),
                         share_windows_ge_acute=float((rr_ >= target).mean()), max_window_mean=float(rr_.max()),
                         max_window_end=str(rr_.idxmax().date()), p99=float(rr_.quantile(.99)),
-                        n_nonoverlap=int(len(rr_.iloc[::n])), nonoverlap_ge_min=min(offs), nonoverlap_ge_max=max(offs)))
+                        n_nonoverlap=int(len(rr_.iloc[::n])), n_nonoverlap_min=min(dens), n_nonoverlap_max=max(dens),
+                        nonoverlap_ge_min=min(offs), nonoverlap_ge_max=max(offs)))
     return out
 hist = S.loc[:'2026-02-27']
 T4 = pd.DataFrame(hist_rank(S, acute.mean())); T4.to_csv(os.path.join(O, 'table4_history.csv'), index=False, float_format='%.3f')
@@ -117,6 +119,8 @@ R['history'] = T4.to_dict('records')
 rel_acute = REL.loc['2026-02-28':'2026-04-15'].mean()
 T4r = pd.DataFrame(hist_rank(REL, rel_acute)); T4r.to_csv(os.path.join(O, 'table4b_history_relative.csv'), index=False, float_format='%.3f')
 R['history_relative'] = T4r.to_dict('records')
+REL_lo = REL.where(P.wti >= 10)   # sensitivity: also drop windows containing WTI below $10 (20-21 Apr 2020)
+R['history_relative_excl_wti_lt10'] = hist_rank(REL_lo, rel_acute)
 r16 = S.loc['2016-01-01':'2026-02-27'].rolling(n).mean().dropna()
 R['post2016_p99'] = float(r16.quantile(.99)); R['post2016_max'] = float(r16.max())
 roll = hist.rolling(n).mean().dropna()   # full-history rolling means, used for Fig. 2 only
@@ -143,7 +147,7 @@ for key, y in measures.items():
                               ci_acute=[float(ci[1, 0]), float(ci[1, 1])], ci_follow=[float(ci[2, 0]), float(ci[2, 1])],
                               p_acute=float(m.pvalues[1]), p_follow=float(m.pvalues[2]))
     yb, ya, yf = y[smp.acute.eq(0) & smp.follow.eq(0)], y[smp.acute.eq(1)], y[smp.follow.eq(1)]
-    for L in (5, 10):
+    for L in (3, 5, 7, 10):
         bb, ba, bf = block_boot(yb, L), block_boot(ya, L), block_boot(yf, L)
         d[f'boot_L{L}'] = dict(ci_acute=[float(np.percentile(ba - bb, 2.5)), float(np.percentile(ba - bb, 97.5))],
                                ci_follow=[float(np.percentile(bf - bb, 2.5)), float(np.percentile(bf - bb, 97.5))],
@@ -151,6 +155,20 @@ for key, y in measures.items():
     d['means'] = dict(base=float(yb.mean()), acute=float(ya.mean()), follow=float(yf.mean()))
     INF[key] = d
 R['inference'] = INF
+def diff_ci(win, base_=('2026-02-01', '2026-02-27'), lag=5):
+    yb_, yw_ = S.loc[base_[0]:base_[1]], win
+    y_ = pd.concat([yb_, yw_]); d_ = np.r_[np.zeros(len(yb_)), np.ones(len(yw_))]
+    m_ = sm.OLS(y_.values, sm.add_constant(d_)).fit(cov_type='HAC', cov_kwds={'maxlags': lag})
+    c_ = m_.conf_int(0.05)[1]; return [float(c_[0]), float(c_[1])]
+_specwin = {'Acute, 2 Mar–15 Apr (main)': acute, 'Acute excluding four event anchors': acute.drop(anchors, errors='ignore'),
+            'Acute excluding all five acute anchors': acute.drop(anchors5, errors='ignore'),
+            'Acute excluding five anchors and adjacent days': acute.drop(_adj), 'Acute ending 31 Mar': S.loc['2026-02-28':'2026-03-31'],
+            'Acute ending 8 Apr (U.S.–Iran ceasefire)': S.loc['2026-02-28':'2026-04-08'], 'Acute ending 30 Apr': S.loc['2026-02-28':'2026-04-30'],
+            'Follow-up, 16 Apr–29 May (main)': fol, 'Follow-up from 17 Apr (reopening statement)': S.loc['2026-04-17':CUT],
+            'Follow-up, May only': S.loc['2026-05-01':CUT]}
+for r_ in R['robustness']:
+    if r_['spec'] in _specwin: r_['ci_hac5'] = diff_ci(_specwin[r_['spec']])
+    elif r_['spec'] == 'Acute vs Jan–Feb baseline': r_['ci_hac5'] = diff_ci(acute, base_=('2026-01-01', '2026-02-27'))
 R['fred_check'] = XCHK
 
 # ---------------- Table 5: event repricing ----------------
@@ -171,6 +189,7 @@ for code, d, lab in EV:
     t = idx.index(pd.Timestamp(d))
     row = dict(code=code, date=d, label=lab)
     for c in ['brent', 'wti']:
+        row[f'r_{c}'] = r[c].iloc[t]
         row[f'AR_{c}'] = ar[c].iloc[t]
         row[f'z_calm_{c}'] = ar[c].iloc[t] / sd_est[c]
         row[f'z_trail_{c}'] = ar[c].iloc[t] / trail[c].iloc[t]
@@ -204,7 +223,7 @@ R['placebo_n'] = dict(calm=int(len(plc_calm['dS_00'])), crisis=int(len(plc_crisi
 T5 = pd.DataFrame(ev); T5.to_csv(os.path.join(O, 'table5_events.csv'), index=False, float_format='%.3f')
 R['events'] = T5.to_dict('records')
 # magnitude counts among the 27 non-anchor acute observations
-na = acute.drop(anchors, errors='ignore').index
+na = acute.drop(anchors5, errors='ignore').index   # 26 acute observations that are not anchor dates
 mc = {}
 for code, d, _ in EV[:4]:
     t = pd.Timestamp(d)
@@ -276,13 +295,42 @@ for nm, cols in specs.items():
     for per, (a, z) in {'2016-2026': ('2016-01-01', CUT), '2016-May2023': ('2016-01-01', '2023-05-31'), 'Jun2023-2026': ('2023-06-01', CUT)}.items():
         dd = WL.loc[a:z, ['ds'] + cols].dropna()
         m = sm.OLS(dd.ds, sm.add_constant(dd[cols])).fit(cov_type='HAC', cov_kwds={'maxlags': 4})
-        WM[f'{nm}|{per}'] = dict(n=int(m.nobs), r2=float(m.rsquared), coef={c_: float(m.params[c_]) for c_ in cols},
+        WM[f'{nm}|{per}'] = dict(n=int(m.nobs), r2=float(m.rsquared), const=float(m.params['const']), const_t=float(m.tvalues['const']),
+                                 se={c_: float(m.bse[c_]) for c_ in cols}, coef={c_: float(m.params[c_]) for c_ in cols},
                                  t={c_: float(m.tvalues[c_]) for c_ in cols}, p={c_: float(m.pvalues[c_]) for c_ in cols})
 R['weekly_model'] = WM
 R['weekly_level_corr_spread_cushing_2016_2026'] = float(WL.spread.corr(WL.cush))
 pd.DataFrame([dict(spec=k_, n=v_['n'], r2=v_['r2'], **{f'b_{c_}': v_['coef'][c_] for c_ in v_['coef']},
                    **{f't_{c_}': v_['t'][c_] for c_ in v_['t']}) for k_, v_ in WM.items()]).to_csv(
     os.path.join(O, 'table7_weekly_model.csv'), index=False, float_format='%.3f')
+# ---------------- 2026 weekly correlations with confidence intervals ----------------
+def corr_ci(x, y):
+    d_ = pd.concat([x, y], axis=1).dropna(); n_ = len(d_)
+    rr = float(d_.iloc[:, 0].corr(d_.iloc[:, 1]))
+    if n_ < 4: return dict(r=rr, n=n_, lo=None, hi=None)
+    z_ = np.arctanh(rr); se_ = 1 / np.sqrt(n_ - 3)
+    return dict(r=rr, n=n_, lo=float(np.tanh(z_ - 1.96 * se_)), hi=float(np.tanh(z_ + 1.96 * se_)))
+c26 = Wk[['spread_week', 'exports_kbd', 'cushing_mb']]
+LL = []
+for k_ in range(-4, 5):   # k > 0: physical variable k weeks after the spread
+    LL.append(dict(lead_weeks=k_, exports=corr_ci(c26.spread_week, c26.exports_kbd.shift(-k_)),
+                   cushing=corr_ci(c26.spread_week, c26.cushing_mb.shift(-k_))))
+R['weekly_leadlag_2026'] = LL
+dW = c26.diff()
+R['weekly_diff_corr_2026'] = dict(cushing=corr_ci(dW.spread_week, dW.cushing_mb), exports=corr_ci(dW.spread_week, dW.exports_kbd),
+                                  exports_lead2=corr_ci(dW.spread_week, dW.exports_kbd.shift(-2)))
+pd.DataFrame([dict(lead_weeks=x['lead_weeks'], **{f'{v}_{k}': x[v][k] for v in ('exports', 'cushing') for k in ('r', 'n', 'lo', 'hi')}) for x in LL]).to_csv(
+    os.path.join(O, 'table8_weekly_leadlag_2026.csv'), index=False, float_format='%.3f')
+# crisis interaction in the long weekly model (crisis weeks: 6 Mar - 29 May 2026)
+WL['crisis'] = ((WL.index >= '2026-03-06') & (WL.index <= CUT)).astype(float)
+WL['dcush_l1_x'] = WL.dcush_l1 * WL.crisis; WL['dexp_l1_x'] = WL.dexp_l1 * WL.crisis
+_cols = ['ds_l1', 'dcush_l1', 'dexp_l1', 'crisis', 'dcush_l1_x', 'dexp_l1_x']
+_dd = WL[['ds'] + _cols].dropna()
+_m = sm.OLS(_dd.ds, sm.add_constant(_dd[_cols])).fit(cov_type='HAC', cov_kwds={'maxlags': 4})
+R['weekly_model_crisis'] = dict(n=int(_m.nobs), n_crisis=int(_dd.crisis.sum()), coef={c_: float(_m.params[c_]) for c_ in _cols},
+                                t={c_: float(_m.tvalues[c_]) for c_ in _cols}, r2=float(_m.rsquared))
+for k_, v_ in R['weekly_model'].items():
+    pass
 json.dump(R, open(os.path.join(O, 'results.json'), 'w'), indent=1, default=float)
 
 # ---------------- figures ----------------
@@ -297,32 +345,41 @@ def shade(ax):
     for d in ['2026-03-02', '2026-03-11', '2026-03-18', '2026-04-08', '2026-04-17']:
         ax.axvline(pd.Timestamp(d), color=INK2, lw=.7, ls=':')
 seg = P.loc['2026-01-02':CUT]
-fig, ax = plt.subplots(3, 1, figsize=(7.2, 7.6), sharex=True, gridspec_kw=dict(height_ratios=[1.3, 1, .8]))
+fig, ax = plt.subplots(4, 1, figsize=(7.2, 9.0), sharex=True, gridspec_kw=dict(height_ratios=[1.3, 1, .9, .8]))
 shade(ax[0]); ax[0].plot(seg.index, seg.brent, color=BLUE, lw=2, label='Brent (EIA RBRTE)')
 ax[0].plot(seg.index, seg.wti, color=ORANGE, lw=2, ls='--', label='WTI Cushing (EIA RWTC)')
 ax[0].set_ylabel('USD per barrel'); ax[0].legend(frameon=False, loc='upper left')
 ax[0].set_title('(a) Spot prices', loc='left', fontsize=9, color=INK)
-shade(ax[1]); ax[1].plot(seg.index, seg.spread, color=INK, lw=2)
+for code_, d_, dx in [('E1', '2026-03-02', 0), ('E2', '2026-03-11', 0), ('E3', '2026-03-18', -2.2), ('E3b', '2026-03-19', 2.8), ('E4', '2026-04-08', 0), ('E5', '2026-04-17', 0)]:
+    ax[0].text(pd.Timestamp(d_) + pd.Timedelta(days=dx), ax[0].get_ylim()[1], code_, fontsize=6.5, color=INK2, ha='center', va='bottom')
+shade(ax[1]); ax[1].axhline(0, color='#999999', lw=.8); ax[1].plot(seg.index, seg.spread, color=INK, lw=2)
 for k, (a, z) in WIN.items():
     m = S.loc[a:z].mean(); ax[1].hlines(m, pd.Timestamp(a), pd.Timestamp(z), color=BLUE, lw=2)
     ax[1].text(pd.Timestamp(a), m + 1.0, f'mean {m:.2f}', fontsize=8, color=INK)
 ax[1].set_ylabel('USD per barrel'); ax[1].set_title('(b) Same-date Brent–WTI spread and window means', loc='left', fontsize=9, color=INK)
+rs = REL.loc['2026-01-02':CUT]
+shade(ax[2]); ax[2].axhline(0, color='#999999', lw=.8); ax[2].plot(rs.index, rs, color=INK, lw=2)
+for k, (a, z) in WIN.items():
+    m = REL.loc[a:z].mean(); ax[2].hlines(m, pd.Timestamp(a), pd.Timestamp(z), color=BLUE, lw=2)
+    ax[2].text(pd.Timestamp(a), m + 1.0, f'mean {m:.1f}%', fontsize=8, color=INK)
+ax[2].set_ylabel('% of WTI price'); ax[2].set_title('(c) Relative spread, 100 × (Brent − WTI) / WTI, and window means', loc='left', fontsize=9, color=INK)
 vs = vol_ds.loc['2026-01-02':CUT]
-shade(ax[2]); ax[2].plot(vs.index, vs, color=INK, lw=2)
-ax[2].set_ylabel('USD per barrel'); ax[2].set_title('(c) 20-observation rolling s.d. of daily spread changes (basis risk)', loc='left', fontsize=9, color=INK)
-ax[2].xaxis.set_major_formatter(mdates.DateFormatter('%d %b')); ax[2].xaxis.set_major_locator(mdates.MonthLocator())
-for code_, d_ in [('E1', '2026-03-02'), ('E2', '2026-03-11'), ('E3', '2026-03-18'), ('E4', '2026-04-08'), ('E5', '2026-04-17')]:
-    ax[0].text(pd.Timestamp(d_), ax[0].get_ylim()[1], code_, fontsize=7, color=INK2, ha='center', va='bottom')
-fig.text(0.01, 0.005, 'Grey: baseline (2–27 Feb). Shaded: acute window (2 Mar–15 Apr). Dotted lines: E1–E5 event anchors (Table 5).', fontsize=7.5, color=INK2)
-fig.tight_layout(rect=(0, 0.02, 1, 1)); fig.savefig(os.path.join(O, 'fig1_prices_spread_vol.png'), dpi=300); plt.close(fig)
+shade(ax[3]); ax[3].plot(vs.index, vs, color=INK, lw=2)
+ax[3].set_ylabel('USD per barrel'); ax[3].set_title('(d) 20-observation rolling s.d. of daily spread changes (basis-risk proxy)', loc='left', fontsize=9, color=INK)
+ax[3].xaxis.set_major_formatter(mdates.DateFormatter('%d %b')); ax[3].xaxis.set_major_locator(mdates.MonthLocator())
+fig.tight_layout(); fig.savefig(os.path.join(O, 'fig1_prices_spread_vol.png'), dpi=300); plt.close(fig)
 
-fig, ax = plt.subplots(figsize=(7.2, 3.4))
-rr = roll.loc['2011-01-01':]
-ax.plot(rr.index, rr, color=BLUE, lw=1.4, label=f'Rolling {n}-observation mean spread')
-ax.axhline(acute.mean(), color=INK, lw=1.2, ls='--', label=f'2026 acute-window mean ({acute.mean():.2f})')
-ax.axvline(pd.Timestamp('2015-12-18'), color=INK2, lw=.8, ls=':'); ax.text(pd.Timestamp('2016-02-01'), 24, 'U.S. export ban lifted\n(18 Dec 2015)', fontsize=7.5, color=INK2)
-ax.axvline(pd.Timestamp('2023-06-01'), color=INK2, lw=.8, ls=':'); ax.text(pd.Timestamp('2023-07-01'), 16, 'WTI Midland in\nDated Brent\n(Jun 2023)', fontsize=7.5, color=INK2)
-ax.set_ylabel('USD per barrel'); ax.legend(frameon=False, loc='upper right', fontsize=8)
+fig, ax = plt.subplots(2, 1, figsize=(7.2, 6.0), sharex=True)
+rr = S.loc['2011-01-01':'2026-02-27'].rolling(n).mean()
+rrel = REL.loc['2011-01-01':'2026-02-27'].rolling(n).mean()
+for a_, ser_, tgt, unit, ttl in [(ax[0], rr, acute.mean(), 'USD per barrel', '(a) Dollar spread'),
+                                 (ax[1], rrel, rel_acute, '% of WTI price', '(b) Relative spread')]:
+    a_.plot(ser_.index, ser_, color=BLUE, lw=1.4, label=f'Rolling {n}-observation mean')
+    a_.axhline(tgt, color=INK, lw=1.2, ls='--', label=f'2026 acute-window mean ({tgt:.2f})' if unit.startswith('USD') else f'2026 acute-window mean ({tgt:.1f}%)')
+    for d_ in ('2015-12-18', '2023-06-01'): a_.axvline(pd.Timestamp(d_), color=INK2, lw=.8, ls=':')
+    a_.set_ylabel(unit); a_.set_title(ttl, loc='left', fontsize=9, color=INK); a_.legend(frameon=False, loc='upper right', fontsize=8)
+ax[0].text(pd.Timestamp('2016-02-01'), 22, 'U.S. export ban lifted\n(18 Dec 2015)', fontsize=7.5, color=INK2)
+ax[0].text(pd.Timestamp('2023-07-01'), 16, 'WTI Midland in\nDated Brent\n(Jun 2023)', fontsize=7.5, color=INK2)
 fig.tight_layout(); fig.savefig(os.path.join(O, 'fig2_history.png'), dpi=300); plt.close(fig)
 
 wk = Wk.loc['2026-01-02':'2026-05-29']
@@ -334,10 +391,13 @@ ax[0].set_title('(a) Weekly mean Brent–WTI spread', loc='left', fontsize=9, co
 ax[1].bar(wk.index, wk.exports_kbd, width=5, color=BLUE); ax[1].set_ylabel('thousand b/d')
 ax[1].axhline(R['exports_record']['prev_record'], color=INK2, lw=.8, ls='--'); ax[1].text(wk.index[0], R['exports_record']['prev_record'] + 120, 'pre-2026 weekly record', fontsize=7.5, color=INK2)
 ax[1].set_title('(b) U.S. crude oil exports (EIA WCREXUS2)', loc='left', fontsize=9, color=INK)
+_rw = pd.Timestamp(R['exports_record']['week']); ax[1].annotate(f"record {R['exports_record']['value']:,.0f}", xy=(_rw, R['exports_record']['value']), xytext=(_rw + pd.Timedelta(days=9), R['exports_record']['value'] + 250), fontsize=7.5, color=INK, arrowprops=dict(arrowstyle='-', color=INK2, lw=.7))
+ax[1].set_ylim(0, R['exports_record']['value'] * 1.18)
 ax[2].plot(wk.index, wk.cushing_mb, color=ORANGE, lw=2, marker='o', ms=4, label='Cushing stocks (W_EPC0_SAX_YCUOK_MBBL)')
-ax[2].set_ylabel('million barrels'); ax[2].set_title('(c) Cushing, OK crude stocks', loc='left', fontsize=9, color=INK)
+ax[2].set_ylabel('million barrels'); ax[2].set_title('(c) Cushing, OK crude stocks, level', loc='left', fontsize=9, color=INK)
 ax[3].plot(wk.index, wk.spr_mb, color=AQUA, lw=2, marker='o', ms=4); ax[3].set_ylabel('million barrels')
-ax[3].set_title('(d) Strategic Petroleum Reserve stocks (EIA WCSSTUS1)', loc='left', fontsize=9, color=INK)
+ax[3].set_title('(d) Strategic Petroleum Reserve stocks, level (EIA WCSSTUS1)', loc='left', fontsize=9, color=INK)
+_fd = pd.Timestamp(R['spr']['first_draw_week']); ax[3].axvline(_fd, color=INK2, lw=.8, ls=':'); ax[3].text(_fd + pd.Timedelta(days=2), wk.spr_mb.max() - 22, 'first large\nweekly draw', fontsize=7.5, color=INK2)
 ax[3].xaxis.set_major_formatter(mdates.DateFormatter('%d %b')); ax[3].xaxis.set_major_locator(mdates.MonthLocator())
 fig.tight_layout(); fig.savefig(os.path.join(O, 'fig3_physical.png'), dpi=300); plt.close(fig)
 print('done')

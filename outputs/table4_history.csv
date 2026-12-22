@@ -1,6 +1,6 @@
-sample,window_len,first_window_end,n_windows,share_windows_ge_acute,max_window_mean,max_window_end,p99,n_nonoverlap,nonoverlap_ge_min,nonoverlap_ge_max
-All common history (May 1987–Feb 2026),31,1987-07-08,8231,0.043,27.026,2011-10-04,22.256,266,11,12
-Congestion era (Jan 2011–Dec 2015),31,2011-02-15,1169,0.304,27.026,2011-10-04,26.659,38,11,12
-Post export-ban (Jan 2016–Feb 2026),31,2016-02-17,2478,0.000,10.592,2019-06-17,9.873,80,0,0
-"Post-repeal, pre-Midland (Jan 2016–May 2023)",31,2016-02-17,1806,0.000,10.592,2019-06-17,9.962,59,0,0
-WTI Midland in Dated Brent (Jun 2023–Feb 2026),31,2023-07-17,642,0.000,6.790,2026-02-23,6.701,21,0,0
+sample,window_len,first_window_end,n_windows,share_windows_ge_acute,max_window_mean,max_window_end,p99,n_nonoverlap,n_nonoverlap_min,n_nonoverlap_max,nonoverlap_ge_min,nonoverlap_ge_max
+All common history (May 1987–Feb 2026),31,1987-07-08,8231,0.043,27.026,2011-10-04,22.256,266,265,266,11,12
+Congestion era (Jan 2011–Dec 2015),31,2011-02-15,1169,0.304,27.026,2011-10-04,26.659,38,37,38,11,12
+Post export-ban (Jan 2016–Feb 2026),31,2016-02-17,2478,0.000,10.592,2019-06-17,9.873,80,79,80,0,0
+"Post-repeal, pre-Midland (Jan 2016–May 2023)",31,2016-02-17,1806,0.000,10.592,2019-06-17,9.962,59,58,59,0,0
+WTI Midland in Dated Brent (Jun 2023–Feb 2026),31,2023-07-17,642,0.000,6.790,2026-02-23,6.701,21,20,21,0,0
